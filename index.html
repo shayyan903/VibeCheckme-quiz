@@ -1,0 +1,1990 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VibeCheck | How Well Do You Know Me?</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Space Grotesk -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for crisp icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Canvas Confetti for celebrations -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+    <!-- JSZip for 1-click client-side ZIP export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+    <style>
+        :root {
+            --bg-primary: #090d16;
+            --accent-1: #00f5d4;
+            --accent-2: #7b2cbf;
+            --accent-3: #f72585;
+            --glass-bg: rgba(15, 23, 42, 0.65);
+            --glass-border: rgba(255, 255, 255, 0.14);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            min-height: 100vh;
+            transition: background-color 0.6s ease;
+        }
+
+        h1, h2, h3, .brand-font {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        /* Live Animated Canvas Background */
+        #live-bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Ambient Aurora Glow Orbs */
+        .aurora-orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(95px);
+            opacity: 0.42;
+            z-index: 0;
+            pointer-events: none;
+            transition: background 0.8s ease, transform 4s ease-in-out;
+            animation: floatOrb 14s infinite alternate ease-in-out;
+        }
+
+        .orb-1 {
+            width: 45vw;
+            height: 45vw;
+            top: -10%;
+            left: -10%;
+            background: var(--accent-1);
+        }
+
+        .orb-2 {
+            width: 40vw;
+            height: 40vw;
+            bottom: -10%;
+            right: -10%;
+            background: var(--accent-2);
+            animation-delay: -5s;
+        }
+
+        .orb-3 {
+            width: 30vw;
+            height: 30vw;
+            top: 40%;
+            left: 45%;
+            background: var(--accent-3);
+            opacity: 0.25;
+            animation-delay: -9s;
+        }
+
+        @keyframes floatOrb {
+            0% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(4vw, 3vh) scale(1.08); }
+            100% { transform: translate(-3vw, 5vh) scale(0.95); }
+        }
+
+        /* Glassmorphism Panels */
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+            transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            transition: all 0.25s ease;
+        }
+
+        .glass-card:hover {
+            background: rgba(255, 255, 255, 0.09);
+            border-color: var(--accent-1);
+            transform: translateY(-2px);
+        }
+
+        /* Gradient Text & Buttons */
+        .theme-gradient-text {
+            background: linear-gradient(135deg, var(--accent-1), var(--accent-3));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .theme-btn-primary {
+            background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+            color: #ffffff;
+            font-weight: 700;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+            box-shadow: 0 8px 25px -5px var(--accent-1);
+            transition: all 0.25s ease;
+        }
+
+        .theme-btn-primary:hover {
+            transform: translateY(-2px) scale(1.01);
+            filter: brightness(1.12);
+        }
+
+        .theme-btn-primary:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.2);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 9999px;
+        }
+
+        /* Answer Option Animations */
+        @keyframes shakeWrong {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-8px); }
+            40% { transform: translateX(8px); }
+            60% { transform: translateX(-6px); }
+            80% { transform: translateX(6px); }
+        }
+
+        @keyframes popCorrect {
+            0% { transform: scale(1); }
+            45% { transform: scale(1.04); }
+            100% { transform: scale(1); }
+        }
+
+        .anim-wrong {
+            animation: shakeWrong 0.45s ease;
+            background: rgba(239, 68, 68, 0.28) !important;
+            border-color: #ef4444 !important;
+        }
+
+        .anim-correct {
+            animation: popCorrect 0.4s ease;
+            background: rgba(16, 185, 129, 0.28) !important;
+            border-color: #10b981 !important;
+        }
+
+        /* View Transition */
+        .view-section {
+            animation: fadeSlideUp 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(14px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-pink-500 selection:text-white">
+
+    <!-- Live Interactive Background Layer -->
+    <div class="aurora-orb orb-1"></div>
+    <div class="aurora-orb orb-2"></div>
+    <div class="aurora-orb orb-3"></div>
+    <canvas id="live-bg-canvas"></canvas>
+
+    <!-- Main App Container -->
+    <div class="relative z-10 min-h-screen flex flex-col">
+
+        <!-- Top Navigation Bar & Menu GUI Header -->
+        <header class="sticky top-0 z-40 glass-panel border-b border-white/10 px-4 py-3">
+            <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
+                <!-- Brand Logo -->
+                <button onclick="switchView('home')" class="flex items-center gap-2.5 text-left group focus:outline-none">
+                    <div class="w-10 h-10 rounded-xl flex items-center justify-center text-white text-lg shadow-lg transition-transform group-hover:rotate-6"
+                         style="background: linear-gradient(135deg, var(--accent-1), var(--accent-3));">
+                        <i class="fa-solid fa-bolt"></i>
+                    </div>
+                    <div>
+                        <span class="brand-font text-xl font-bold tracking-tight block leading-none">VibeCheck</span>
+                        <span class="text-[11px] uppercase tracking-widest text-slate-400 font-semibold">Friendship Challenge</span>
+                    </div>
+                </button>
+
+                <!-- Desktop Menu Navigation Tabs -->
+                <nav class="hidden md:flex items-center gap-1.5 bg-black/25 p-1.5 rounded-2xl border border-white/10">
+                    <button onclick="switchView('home')" data-nav="home" class="nav-pill px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2">
+                        <i class="fa-solid fa-house"></i> Home
+                    </button>
+                    <button onclick="switchView('create')" data-nav="create" class="nav-pill px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> Create Quiz
+                    </button>
+                    <button onclick="switchView('play')" data-nav="play" class="nav-pill px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2">
+                        <i class="fa-solid fa-gamepad"></i> Play Mode
+                    </button>
+                    <button onclick="switchView('categories')" data-nav="categories" class="nav-pill px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2">
+                        <i class="fa-solid fa-layer-group"></i> Categories
+                    </button>
+                    <button onclick="switchView('leaderboard')" data-nav="leaderboard" class="nav-pill px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2">
+                        <i class="fa-solid fa-trophy"></i> Scores
+                    </button>
+                </nav>
+
+                <!-- Right Controls: Theme Picker, Sound Toggle, Mobile Menu Drawer -->
+                <div class="flex items-center gap-2">
+                    <!-- Quick Theme Switcher Button -->
+                    <button onclick="openThemeModal()" title="Change Live Theme" class="p-2.5 rounded-xl glass-card text-sm font-semibold flex items-center gap-2 hover:scale-105">
+                        <i class="fa-solid fa-palette text-cyan-300"></i>
+                        <span class="hidden sm:inline text-xs" id="current-theme-label">Cyberpunk</span>
+                    </button>
+
+                    <!-- Sound FX Toggle -->
+                    <button id="sound-toggle-btn" onclick="toggleSound()" title="Toggle Sound Effects" class="p-2.5 rounded-xl glass-card text-sm flex items-center justify-center w-10 h-10 hover:scale-105">
+                        <i id="sound-icon" class="fa-solid fa-volume-high text-emerald-400"></i>
+                    </button>
+
+                    <!-- Full Menu Drawer Trigger -->
+                    <button onclick="toggleMenuDrawer(true)" title="Open Full Menu GUI" class="p-2.5 rounded-xl glass-card text-sm flex items-center gap-2 px-3 hover:scale-105">
+                        <i class="fa-solid fa-bars text-white"></i>
+                        <span class="text-xs font-semibold hidden sm:inline">Menu</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Slide-Over Interactive Menu GUI Drawer -->
+        <div id="menu-drawer-backdrop" onclick="toggleMenuDrawer(false)" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden transition-opacity"></div>
+        <aside id="menu-drawer" class="fixed top-0 right-0 h-full w-80 max-w-[88vw] glass-panel z-50 transform translate-x-full transition-transform duration-300 flex flex-col justify-between p-6 border-l border-white/15">
+            <div>
+                <div class="flex items-center justify-between pb-5 border-b border-white/10">
+                    <div class="flex items-center gap-2.5">
+                        <i class="fa-solid fa-compass text-xl text-cyan-400"></i>
+                        <h2 class="text-lg font-bold">Command Menu</h2>
+                    </div>
+                    <button onclick="toggleMenuDrawer(false)" class="w-9 h-9 rounded-xl glass-card flex items-center justify-center text-slate-300 hover:text-white">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <!-- Navigation Links -->
+                <div class="mt-5 space-y-2">
+                    <p class="text-[11px] uppercase tracking-wider text-slate-400 font-bold px-2">Navigation</p>
+                    <button onclick="switchView('home'); toggleMenuDrawer(false)" class="w-full text-left px-4 py-3 rounded-xl glass-card flex items-center gap-3 font-semibold">
+                        <i class="fa-solid fa-house w-5 text-cyan-400"></i> Home Hub
+                    </button>
+                    <button onclick="switchView('create'); toggleMenuDrawer(false)" class="w-full text-left px-4 py-3 rounded-xl glass-card flex items-center gap-3 font-semibold">
+                        <i class="fa-solid fa-wand-magic-sparkles w-5 text-pink-400"></i> Create Your Quiz
+                    </button>
+                    <button onclick="switchView('play'); toggleMenuDrawer(false)" class="w-full text-left px-4 py-3 rounded-xl glass-card flex items-center gap-3 font-semibold">
+                        <i class="fa-solid fa-play w-5 text-emerald-400"></i> Play / Take Quiz
+                    </button>
+                    <button onclick="switchView('categories'); toggleMenuDrawer(false)" class="w-full text-left px-4 py-3 rounded-xl glass-card flex items-center gap-3 font-semibold">
+                        <i class="fa-solid fa-layer-group w-5 text-amber-400"></i> Quiz Categories
+                    </button>
+                    <button onclick="switchView('leaderboard'); toggleMenuDrawer(false)" class="w-full text-left px-4 py-3 rounded-xl glass-card flex items-center gap-3 font-semibold">
+                        <i class="fa-solid fa-trophy w-5 text-yellow-400"></i> Score History
+                    </button>
+                    <button onclick="switchView('guide'); toggleMenuDrawer(false)" class="w-full text-left px-4 py-3 rounded-xl glass-card flex items-center gap-3 font-semibold">
+                        <i class="fa-solid fa-share-nodes w-5 text-purple-400"></i> How to Go Viral
+                    </button>
+                </div>
+
+                <!-- Theme Quick Selector inside Drawer -->
+                <div class="mt-6">
+                    <p class="text-[11px] uppercase tracking-wider text-slate-400 font-bold px-2 mb-2">Live Canvas Themes</p>
+                    <div class="grid grid-cols-1 gap-2" id="drawer-theme-list"></div>
+                </div>
+            </div>
+
+            <!-- Security & Audio Footer inside Drawer -->
+            <div class="pt-4 border-t border-white/10 space-y-3">
+                <div class="flex items-center justify-between text-xs text-slate-300 bg-white/5 p-3 rounded-xl">
+                    <span class="flex items-center gap-2"><i class="fa-solid fa-shield-halved text-emerald-400"></i> XSS & Input Shield</span>
+                    <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">ACTIVE</span>
+                </div>
+                <button onclick="testAudioEffects()" class="w-full py-2.5 rounded-xl glass-card text-xs font-semibold flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-music text-pink-400"></i> Test Sound Effects
+                </button>
+                <button onclick="downloadSiteZip()" class="w-full py-2.5 rounded-xl theme-btn-primary text-xs font-bold flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-file-zipper"></i> Download Website (.ZIP)
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-8 md:py-12">
+
+            <!-- VIEW 1: HOME HERO HUB -->
+            <section id="view-home" class="view-section space-y-10">
+                <div class="glass-panel rounded-3xl p-7 md:p-12 text-center relative overflow-hidden">
+                    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs font-bold uppercase tracking-wider mb-6">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                        <span>Viral Friendship & Partner Challenge</span>
+                    </div>
+
+                    <h1 class="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight leading-tight mb-5">
+                        Who Actually Knows <br class="hidden sm:inline">
+                        <span class="theme-gradient-text">The Real You?</span>
+                    </h1>
+
+                    <p class="text-slate-300 max-w-2xl mx-auto text-base sm:text-lg mb-8 leading-relaxed">
+                        Build your custom quiz about your favorite foods, unforgettable days, secret habits, and hot takes. Send your unique link to friends or your partner and watch them guess with live sound effects!
+                    </p>
+
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                        <button onclick="switchView('create')" class="w-full sm:w-auto px-8 py-4 rounded-2xl theme-btn-primary text-base flex items-center justify-center gap-3">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                            <span>Create Your Quiz Now</span>
+                        </button>
+                        <button onclick="startDemoQuiz()" class="w-full sm:w-auto px-8 py-4 rounded-2xl glass-card font-bold text-base flex items-center justify-center gap-3">
+                            <i class="fa-solid fa-bolt text-amber-400"></i>
+                            <span>Try Instant Demo Quiz</span>
+                        </button>
+                    </div>
+
+                    <!-- Quick Stats / Badges -->
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-10 pt-8 border-t border-white/10 text-left">
+                        <div class="p-3.5 rounded-2xl bg-white/5">
+                            <i class="fa-solid fa-volume-high text-cyan-400 text-lg mb-1"></i>
+                            <div class="font-bold text-sm">Real-Time SFX</div>
+                            <div class="text-xs text-slate-400">Instant right/wrong audio</div>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-white/5">
+                            <i class="fa-solid fa-palette text-pink-400 text-lg mb-1"></i>
+                            <div class="font-bold text-sm">5 Live Themes</div>
+                            <div class="text-xs text-slate-400">Interactive aurora canvas</div>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-white/5">
+                            <i class="fa-solid fa-link text-emerald-400 text-lg mb-1"></i>
+                            <div class="font-bold text-sm">1-Click Share Link</div>
+                            <div class="text-xs text-slate-400">Zero signup required</div>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-white/5">
+                            <i class="fa-solid fa-shield-halved text-amber-400 text-lg mb-1"></i>
+                            <div class="font-bold text-sm">Built-In Security</div>
+                            <div class="text-xs text-slate-400">XSS sanitizer & anti-spam</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Featured Categories Preview -->
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-xl font-bold flex items-center gap-2">
+                            <i class="fa-solid fa-fire text-orange-400"></i> Popular Quiz Vibes
+                        </h2>
+                        <button onclick="switchView('categories')" class="text-xs font-bold uppercase tracking-wider text-cyan-300 hover:underline">
+                            Explore All <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" id="home-categories-grid"></div>
+                </div>
+            </section>
+
+            <!-- VIEW 2: CATEGORIES EXPLORER -->
+            <section id="view-categories" class="view-section hidden space-y-6">
+                <div class="glass-panel rounded-3xl p-6 md:p-8">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                        <div>
+                            <h2 class="text-2xl md:text-3xl font-bold">Choose Your Quiz Category</h2>
+                            <p class="text-slate-400 text-sm mt-1">Selecting a category automatically loads viral question templates and shifts the atmosphere.</p>
+                        </div>
+                        <button onclick="switchView('create')" class="px-5 py-2.5 rounded-xl theme-btn-primary text-sm self-start">
+                            Go to Builder <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="full-categories-grid"></div>
+
+                    <!-- AD SLOT 4: Clean Sponsored Clue & Bonus Card in Categories View -->
+                    <div class="mt-6 pt-5 border-t border-white/10">
+                        <div class="rounded-2xl glass-card p-4 border border-white/15 flex flex-col sm:flex-row items-center justify-between gap-4">
+                            <div class="flex items-center gap-3.5 w-full sm:w-auto">
+                                <div class="w-11 h-11 rounded-xl flex items-center justify-center text-white text-base shrink-0 shadow"
+                                     style="background: linear-gradient(135deg, var(--accent-2), var(--accent-3));">
+                                    <i class="fa-solid fa-lightbulb"></i>
+                                </div>
+                                <div class="text-left">
+                                    <div class="flex items-center gap-2">
+                                        <span class="px-2 py-0.5 rounded bg-white/10 text-[10px] uppercase tracking-wider font-extrabold text-cyan-300">Sponsored Clue / Bonus</span>
+                                        <span class="text-xs font-bold text-white">Need Extra Trivia &amp; Bonus Picks?</span>
+                                    </div>
+                                    <p class="text-xs text-slate-300 mt-1">Check out today's featured sponsor pick while browsing categories or preparing your quiz.</p>
+                                </div>
+                            </div>
+                            <a id="ad-slot-categories"
+                               href="https://asiafilm.org/4/ee72921260004a9a473d73aabc9944b3"
+                               target="_blank"
+                               rel="noopener noreferrer sponsored"
+                               onclick="SoundEngine.playClick()"
+                               class="w-full sm:w-auto min-w-[185px] py-2.5 px-4 rounded-xl theme-btn-primary text-xs text-center flex items-center justify-center gap-2 shrink-0">
+                                <span>Open Sponsored Bonus</span>
+                                <i class="fa-solid fa-arrow-up-right-from-square text-[11px]"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW 3: QUIZ CREATOR STUDIO -->
+            <section id="view-create" class="view-section hidden space-y-6">
+                <div class="glass-panel rounded-3xl p-6 md:p-8">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-white/10">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-cyan-300">Creator Studio</span>
+                            <h2 class="text-2xl md:text-3xl font-bold">Build Your Challenge</h2>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="autoFillQuestions()" class="px-4 py-2.5 rounded-xl glass-card text-xs font-bold flex items-center gap-2 text-amber-300 border-amber-400/30">
+                                <i class="fa-solid fa-wand-sparkles"></i> Auto-Fill Viral Questions
+                            </button>
+                            <button onclick="addQuestionCard()" class="px-4 py-2.5 rounded-xl glass-card text-xs font-bold flex items-center gap-2 text-emerald-300">
+                                <i class="fa-solid fa-plus"></i> Add Question
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Creator Metadata Controls -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 my-6">
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">Your Name / Nickname *</label>
+                            <input type="text" id="creator-name" maxlength="32" placeholder="e.g., Alex, Sarah, VibeKing"
+                                   class="w-full px-4 py-3 rounded-xl bg-black/35 border border-white/15 text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">Quiz Category</label>
+                            <select id="creator-category" onchange="handleCategoryChange(this.value)"
+                                    class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-white/15 text-white focus:outline-none focus:border-cyan-400">
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">Quiz Theme</label>
+                            <select id="creator-theme" onchange="applyTheme(this.value)"
+                                    class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-white/15 text-white focus:outline-none focus:border-cyan-400">
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Questions List Container -->
+                    <div id="questions-editor-list" class="space-y-5"></div>
+
+                    <!-- Generate Share Link Bar -->
+                    <div class="mt-8 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <div class="text-xs text-slate-400 flex items-center gap-2">
+                            <i class="fa-solid fa-lock text-emerald-400"></i>
+                            <span>Protected against script injection & spam. Max 10 questions.</span>
+                        </div>
+                        <button onclick="publishAndShareQuiz()" class="w-full sm:w-auto px-8 py-4 rounded-2xl theme-btn-primary text-base flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-rocket"></i>
+                            <span>Generate Shareable Quiz Link</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Share Link Output Modal/Card (Revealed after creation) -->
+                <div id="share-result-box" class="hidden glass-panel rounded-3xl p-6 md:p-8 border-2 border-emerald-400/50">
+                    <div class="flex items-start justify-between gap-4">
+                        <div>
+                            <span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold uppercase">Quiz Ready!</span>
+                            <h3 class="text-2xl font-bold mt-2">Your Challenge Link is Live</h3>
+                            <p class="text-slate-300 text-sm mt-1">Copy this link and drop it in your group chat, Instagram bio, or DM to test your friends!</p>
+                        </div>
+                        <button onclick="document.getElementById('share-result-box').classList.add('hidden')" class="text-slate-400 hover:text-white">
+                            <i class="fa-solid fa-xmark text-lg"></i>
+                        </button>
+                    </div>
+
+                    <div class="mt-5 flex flex-col sm:flex-row gap-3">
+                        <input type="text" id="generated-share-url" readonly
+                               class="flex-1 px-4 py-3.5 rounded-xl bg-black/50 border border-white/20 text-cyan-300 text-xs sm:text-sm font-mono focus:outline-none">
+                        <button onclick="copyShareLink()" class="px-6 py-3.5 rounded-xl theme-btn-primary text-sm flex items-center justify-center gap-2 whitespace-nowrap">
+                            <i class="fa-solid fa-copy"></i> Copy Link
+                        </button>
+                        <button onclick="playNewlyCreatedQuiz()" class="px-6 py-3.5 rounded-xl glass-card text-sm font-bold flex items-center justify-center gap-2 whitespace-nowrap">
+                            <i class="fa-solid fa-play text-emerald-400"></i> Test It Now
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW 4: PLAY / TEST MODE -->
+            <section id="view-play" class="view-section hidden space-y-6">
+                <!-- Pre-Play Intro Screen -->
+                <div id="play-intro-card" class="glass-panel rounded-3xl p-7 md:p-10 text-center max-w-2xl mx-auto">
+                    <div class="w-16 h-16 rounded-2xl mx-auto mb-5 flex items-center justify-center text-2xl text-white shadow-xl"
+                         style="background: linear-gradient(135deg, var(--accent-1), var(--accent-3));">
+                        <i class="fa-solid fa-user-secret"></i>
+                    </div>
+                    <span id="play-category-badge" class="px-3.5 py-1 rounded-full bg-white/10 text-xs font-bold uppercase tracking-wider text-cyan-300">Favorites</span>
+                    <h2 class="text-3xl font-extrabold mt-3">How Well Do You Know <span id="play-creator-display" class="theme-gradient-text">Alex</span>?</h2>
+                    <p class="text-slate-300 text-sm mt-2 mb-6"><span id="play-question-count">5</span> Questions • Sound Effects Enabled • Instant Score Reveal</p>
+
+                    <div class="max-w-sm mx-auto text-left mb-6">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">Enter Your Name to Start *</label>
+                        <input type="text" id="player-name-input" maxlength="28" placeholder="Your name..."
+                               class="w-full px-4 py-3.5 rounded-xl bg-black/40 border border-white/15 text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400">
+                    </div>
+
+                    <button onclick="beginQuizSession()" class="px-8 py-4 rounded-2xl theme-btn-primary text-base inline-flex items-center gap-3">
+                        <i class="fa-solid fa-play"></i> Start Challenge
+                    </button>
+                </div>
+
+                <!-- Active Question Arena -->
+                <div id="play-arena-card" class="hidden glass-panel rounded-3xl p-6 md:p-10 max-w-3xl mx-auto">
+                    <!-- Top Progress & Streak HUD -->
+                    <div class="flex items-center justify-between gap-4 mb-4">
+                        <div class="text-xs font-bold uppercase tracking-wider text-slate-300">
+                            Question <span id="hud-q-current" class="text-cyan-300">1</span> of <span id="hud-q-total">5</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span id="hud-streak-badge" class="px-3 py-1 rounded-full bg-orange-500/20 text-orange-300 text-xs font-bold flex items-center gap-1.5">
+                                <i class="fa-solid fa-fire"></i> Streak: <span id="hud-streak">0</span>
+                            </span>
+                            <span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold">
+                                Score: <span id="hud-score">0</span>
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Progress Bar -->
+                    <div class="w-full h-2.5 bg-black/40 rounded-full overflow-hidden mb-8">
+                        <div id="hud-progress-bar" class="h-full transition-all duration-500 rounded-full"
+                             style="width: 20%; background: linear-gradient(90deg, var(--accent-1), var(--accent-3));"></div>
+                    </div>
+
+                    <!-- Question Prompt -->
+                    <div class="mb-7 flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                        <h3 id="arena-question-text" class="text-2xl md:text-3xl font-bold leading-snug flex-1"></h3>
+                        <!-- Optional Sponsored Clue Link During Gameplay -->
+                        <a id="ad-slot-gameplay-clue"
+                           href="https://asiafilm.org/4/ee72921260004a9a473d73aabc9944b3"
+                           target="_blank"
+                           rel="noopener noreferrer sponsored"
+                           onclick="SoundEngine.playClick()"
+                           class="px-3.5 py-2 rounded-xl glass-card border border-amber-400/30 hover:border-amber-300 text-xs font-bold text-amber-300 flex items-center gap-2 shrink-0 self-start">
+                            <i class="fa-solid fa-lightbulb"></i>
+                            <span id="ad-slot-gameplay-label">Sponsored Clue</span>
+                            <span class="text-[9px] uppercase px-1.5 py-0.5 rounded bg-white/10 text-slate-300">Ad</span>
+                        </a>
+                    </div>
+
+                    <!-- Answer Options Grid -->
+                    <div id="arena-options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+
+                    <!-- Instant Feedback Banner -->
+                    <div id="arena-feedback-banner" class="hidden mt-6 p-4 rounded-2xl text-center font-bold text-sm"></div>
+                </div>
+
+                <!-- Final Score & Viral Share Card -->
+                <div id="play-result-card" class="hidden glass-panel rounded-3xl p-7 md:p-10 text-center max-w-2xl mx-auto">
+                    <div id="result-emoji" class="text-6xl mb-4">🏆</div>
+                    <h2 class="text-3xl md:text-4xl font-extrabold">
+                        <span id="result-player-name">You</span> scored <span id="result-percentage" class="theme-gradient-text">100%</span>!
+                    </h2>
+                    <p id="result-verdict" class="text-slate-300 text-base mt-2 max-w-md mx-auto"></p>
+
+                    <div class="grid grid-cols-3 gap-3 my-7 max-w-md mx-auto">
+                        <div class="p-4 rounded-2xl bg-white/5">
+                            <div class="text-2xl font-extrabold text-emerald-400" id="result-correct-count">0/0</div>
+                            <div class="text-[11px] uppercase text-slate-400 font-bold">Correct</div>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-white/5">
+                            <div class="text-2xl font-extrabold text-orange-400" id="result-best-streak">0</div>
+                            <div class="text-[11px] uppercase text-slate-400 font-bold">Best Streak</div>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-white/5">
+                            <div class="text-2xl font-extrabold text-cyan-400" id="result-rank-badge">BFF</div>
+                            <div class="text-[11px] uppercase text-slate-400 font-bold">Vibe Rank</div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                        <button onclick="shareScoreFlex()" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl theme-btn-primary text-sm flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-share-nodes"></i> Copy Score Flex to Share
+                        </button>
+                        <button onclick="switchView('create')" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl glass-card text-sm font-bold flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-wand-magic-sparkles text-pink-400"></i> Make Your Own Quiz
+                        </button>
+                    </div>
+
+                    <!-- AD SLOT 2: Compact Result Screen Inline Banner (320x100 / Responsive Compact) -->
+                    <div class="mt-7 pt-5 border-t border-white/10">
+                        <div class="max-w-md mx-auto rounded-2xl glass-card p-2.5 border border-white/15 relative overflow-hidden">
+                            <div class="flex items-center justify-between text-[10px] uppercase tracking-widest text-slate-400 font-bold px-1.5 mb-1.5">
+                                <span><i class="fa-solid fa-rectangle-ad mr-1 text-cyan-400"></i> Advertisement</span>
+                                <span>Sponsored</span>
+                            </div>
+                            <a id="ad-slot-result"
+                               href="https://asiafilm.org/4/f3c3329ef6513058f1eff557ecc469c5"
+                               target="_blank"
+                               rel="noopener noreferrer sponsored"
+                               onclick="SoundEngine.playClick()"
+                               class="w-full min-h-[78px] max-h-[100px] rounded-xl bg-black/35 hover:bg-black/50 border border-white/15 hover:border-cyan-400/50 flex items-center justify-between gap-3 px-4 py-2.5 text-left transition group">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <div class="w-10 h-10 rounded-xl flex items-center justify-center text-white text-sm shrink-0 shadow"
+                                         style="background: linear-gradient(135deg, var(--accent-1), var(--accent-3));">
+                                        <i class="fa-solid fa-fire"></i>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <span id="ad-slot-result-title" class="text-xs font-bold text-white block truncate">Trending Viral Picks & Entertainment</span>
+                                        <span id="ad-slot-result-sub" class="text-[11px] text-slate-300 block truncate">Discover what everyone is watching & sharing today</span>
+                                    </div>
+                                </div>
+                                <span class="px-3 py-1.5 rounded-lg theme-btn-primary text-[11px] shrink-0 flex items-center gap-1">
+                                    <span>Check It Out</span>
+                                    <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                                </span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW 5: SCORE HISTORY / LEADERBOARD -->
+            <section id="view-leaderboard" class="view-section hidden space-y-6">
+                <div class="glass-panel rounded-3xl p-6 md:p-8">
+                    <div class="flex items-center justify-between mb-6">
+                        <div>
+                            <h2 class="text-2xl md:text-3xl font-bold">Session Leaderboard & History</h2>
+                            <p class="text-slate-400 text-sm mt-1">Recent attempts played on this device.</p>
+                        </div>
+                        <button onclick="clearHistory()" class="px-4 py-2 rounded-xl glass-card text-xs font-bold text-rose-300 hover:bg-rose-500/20">
+                            Clear Log
+                        </button>
+                    </div>
+                    <div id="leaderboard-list" class="space-y-3"></div>
+                </div>
+            </section>
+
+            <!-- VIEW 6: HOW TO GO VIRAL GUIDE -->
+            <section id="view-guide" class="view-section hidden space-y-6">
+                <div class="glass-panel rounded-3xl p-6 md:p-8 space-y-6">
+                    <h2 class="text-2xl md:text-3xl font-bold">How to Make Your Quiz Go Viral</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="p-5 rounded-2xl bg-white/5 border border-white/10">
+                            <div class="w-10 h-10 rounded-xl bg-cyan-500/20 text-cyan-300 flex items-center justify-center font-bold mb-3">1</div>
+                            <h3 class="font-bold text-lg mb-1">Mix Deep & Funny</h3>
+                            <p class="text-sm text-slate-300">Combine easy favorite foods with inside jokes, core memory days, and unpopular opinions so friends argue in the group chat.</p>
+                        </div>
+                        <div class="p-5 rounded-2xl bg-white/5 border border-white/10">
+                            <div class="w-10 h-10 rounded-xl bg-pink-500/20 text-pink-300 flex items-center justify-center font-bold mb-3">2</div>
+                            <h3 class="font-bold text-lg mb-1">Post on Stories</h3>
+                            <p class="text-sm text-slate-300">Copy your generated link, paste it onto Instagram/Snapchat Stories or WhatsApp Status with "Only real ones get 100% 👀".</p>
+                        </div>
+                        <div class="p-5 rounded-2xl bg-white/5 border border-white/10">
+                            <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center font-bold mb-3">3</div>
+                            <h3 class="font-bold text-lg mb-1">Compare Score Flexes</h3>
+                            <p class="text-sm text-slate-300">Have friends screenshot or paste their Vibe Rank badge back to you to crown your official Best Friend.</p>
+                        </div>
+                    </div>
+
+                    <!-- AD SLOT 3: Native-Style Compact Sponsored Card in Viral Guide -->
+                    <div class="rounded-2xl glass-card p-4 border border-white/15 flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <div class="flex items-center gap-3.5 w-full sm:w-auto">
+                            <div class="w-11 h-11 rounded-xl flex items-center justify-center text-white text-base shrink-0"
+                                 style="background: linear-gradient(135deg, var(--accent-1), var(--accent-2));">
+                                <i class="fa-solid fa-sparkles"></i>
+                            </div>
+                            <div class="text-left">
+                                <div class="flex items-center gap-2">
+                                    <span class="px-2 py-0.5 rounded bg-white/10 text-[10px] uppercase tracking-wider font-extrabold text-amber-300">Sponsored</span>
+                                    <span id="ad-slot-native-title" class="text-xs font-bold text-white">Trending Entertainment & Viral Hub</span>
+                                </div>
+                                <p id="ad-slot-native-sub" class="text-xs text-slate-300 mt-1">Explore top trending content and exclusive picks curated for your feed.</p>
+                            </div>
+                        </div>
+                        <a id="ad-slot-native"
+                           href="https://asiafilm.org/4/56fa6bed2ade6bb88589de740eec7d17"
+                           target="_blank"
+                           rel="noopener noreferrer sponsored"
+                           onclick="SoundEngine.playClick()"
+                           class="w-full sm:w-auto min-w-[190px] py-2.5 px-4 rounded-xl theme-btn-primary text-xs text-center flex items-center justify-center gap-2 shrink-0">
+                            <span>Explore Featured Offer</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square text-[11px]"></i>
+                        </a>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Spacer so bottom anchor ad never covers footer content -->
+        <div id="bottom-ad-spacer" class="h-20"></div>
+
+        <!-- AD SLOT 1: Slim Dismissible Bottom Anchor Banner (Max-Height 60px, 320x50 / 728x90 Responsive) -->
+        <div id="bottom-anchor-ad" class="fixed bottom-2 left-1/2 -translate-x-1/2 z-30 w-[96%] max-w-3xl glass-panel rounded-2xl px-3 py-1.5 border border-white/15 shadow-2xl transition-all duration-300">
+            <div class="flex items-center justify-between gap-2 max-h-[56px]">
+                <span class="text-[9px] uppercase tracking-widest font-extrabold text-slate-400 bg-white/5 px-2 py-0.5 rounded shrink-0">
+                    Ad
+                </span>
+                <a id="ad-slot-anchor"
+                   href="https://asiafilm.org/4/7e63a91cfdeeb7de4c8131a9d06f05b1"
+                   target="_blank"
+                   rel="noopener noreferrer sponsored"
+                   onclick="SoundEngine.playClick()"
+                   class="flex-1 h-[44px] rounded-xl bg-black/35 hover:bg-black/55 border border-white/10 hover:border-cyan-400/50 flex items-center justify-between px-3 overflow-hidden transition group">
+                    <span id="ad-slot-anchor-text" class="text-xs font-semibold text-slate-200 truncate">
+                        <i class="fa-solid fa-bolt text-amber-400 mr-1.5"></i>
+                        Trending Entertainment &amp; Viral Picks — <span class="text-cyan-300 underline decoration-cyan-400/50">Explore Now</span>
+                    </span>
+                    <span class="text-[11px] font-bold text-cyan-300 shrink-0 ml-2 group-hover:translate-x-0.5 transition-transform">
+                        Open <i class="fa-solid fa-arrow-right ml-0.5"></i>
+                    </span>
+                </a>
+                <button onclick="event.stopPropagation(); dismissBottomAd();" title="Close Advertisement" aria-label="Close Advertisement"
+                        class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white flex items-center justify-center text-xs shrink-0 transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Theme Selector Modal -->
+        <div id="theme-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+            <div class="glass-panel rounded-3xl p-6 max-w-md w-full border border-white/20">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-xl font-bold flex items-center gap-2">
+                        <i class="fa-solid fa-palette text-cyan-400"></i> Select Live Atmosphere
+                    </h3>
+                    <button onclick="closeThemeModal()" class="w-8 h-8 rounded-lg glass-card flex items-center justify-center">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                <div class="space-y-2.5" id="modal-theme-list"></div>
+            </div>
+        </div>
+
+        <!-- Custom Toast Notification Box (Never uses alert()) -->
+        <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    </div>
+
+    <script>
+        /* ==========================================================================
+           1. SECURITY & SANITIZATION LAYER
+           ========================================================================== */
+        const SecurityShield = {
+            lastSubmitTime: 0,
+            cooldownMs: 1200,
+
+            // Escapes HTML entities to strictly prevent XSS injection
+            sanitizeText(input) {
+                if (typeof input !== 'string') return '';
+                return input
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#039;')
+                    .trim();
+            },
+
+            // Strips control characters and enforces max length
+            cleanInput(input, maxLen = 120) {
+                if (typeof input !== 'string') return '';
+                return input.replace(/[\u0000-\u001F\u007F]/g, '').trim().slice(0, maxLen);
+            },
+
+            // Anti-spam rate limiter
+            canProceed() {
+                const now = Date.now();
+                if (now - this.lastSubmitTime < this.cooldownMs) {
+                    showToast('Whoa, slow down! Please wait a moment.', 'warning');
+                    return false;
+                }
+                this.lastSubmitTime = now;
+                return true;
+            }
+        };
+
+        /* ==========================================================================
+           1B. 4-MINUTE VISIBILITY-AWARE & USER-GATED AD ROTATION ENGINE
+           ========================================================================== */
+        const AdRotationManager = {
+            ROTATION_INTERVAL_MS: 240000, // 4 minutes (240,000 ms) of active tab visibility
+            activeVisibleMs: 0,
+            lastVisibleStart: null,
+            rotationIndex: 0,
+            smartLinks: [
+                {
+                    url: 'https://asiafilm.org/4/7e63a91cfdeeb7de4c8131a9d06f05b1',
+                    anchorHtml: '<i class="fa-solid fa-bolt text-amber-400 mr-1.5"></i> Trending Entertainment &amp; Viral Picks — <span class="text-cyan-300 underline decoration-cyan-400/50">Explore Now</span>',
+                    resultTitle: 'Trending Viral Picks & Entertainment',
+                    resultSub: 'Discover what everyone is watching & sharing today',
+                    nativeTitle: 'Trending Entertainment & Viral Hub',
+                    nativeSub: 'Explore top trending content and exclusive picks curated for your feed.',
+                    clueLabel: 'Sponsored Clue'
+                },
+                {
+                    url: 'https://asiafilm.org/4/f3c3329ef6513058f1eff557ecc469c5',
+                    anchorHtml: '<i class="fa-solid fa-fire text-pink-400 mr-1.5"></i> Hot Viral Streams &amp; Daily Highlights — <span class="text-cyan-300 underline decoration-cyan-400/50">Watch Now</span>',
+                    resultTitle: 'Hot Viral Streams & Daily Highlights',
+                    resultSub: 'See what is trending right now across your social feed',
+                    nativeTitle: 'Featured Viral Watchlist & Picks',
+                    nativeSub: 'Fresh entertainment recommendations updated for active quiz players.',
+                    clueLabel: 'Bonus Clue'
+                },
+                {
+                    url: 'https://asiafilm.org/4/56fa6bed2ade6bb88589de740eec7d17',
+                    anchorHtml: '<i class="fa-solid fa-sparkles text-emerald-400 mr-1.5"></i> Exclusive Viral Rewards &amp; Top Picks — <span class="text-cyan-300 underline decoration-cyan-400/50">Check Out</span>',
+                    resultTitle: 'Exclusive Viral Rewards & Top Picks',
+                    resultSub: 'Handpicked trending entertainment & partner offers',
+                    nativeTitle: 'Partner Spotlight & Trending Hub',
+                    nativeSub: 'Check out our newest featured entertainment partner link.',
+                    clueLabel: 'Partner Clue'
+                },
+                {
+                    url: 'https://asiafilm.org/4/ee72921260004a9a473d73aabc9944b3',
+                    anchorHtml: '<i class="fa-solid fa-star text-cyan-400 mr-1.5"></i> Must-See Trending Releases &amp; Clips — <span class="text-cyan-300 underline decoration-cyan-400/50">Open Offer</span>',
+                    resultTitle: 'Must-See Trending Releases & Clips',
+                    resultSub: 'Tap to explore today’s top featured entertainment',
+                    nativeTitle: 'Daily Featured Releases & Clips',
+                    nativeSub: 'Curated viral entertainment picks ready to explore.',
+                    clueLabel: 'Sponsored Clue'
+                }
+            ],
+
+            init() {
+                if (document.visibilityState === 'visible') {
+                    this.lastVisibleStart = Date.now();
+                }
+
+                document.addEventListener('visibilitychange', () => {
+                    if (document.visibilityState === 'visible') {
+                        this.lastVisibleStart = Date.now();
+                    } else if (this.lastVisibleStart !== null) {
+                        this.activeVisibleMs += Date.now() - this.lastVisibleStart;
+                        this.lastVisibleStart = null;
+                    }
+                });
+
+                this.applyCurrentLinks(false);
+            },
+
+            getTotalActiveVisibleMs() {
+                let total = this.activeVisibleMs;
+                if (document.visibilityState === 'visible' && this.lastVisibleStart !== null) {
+                    total += Date.now() - this.lastVisibleStart;
+                }
+                return total;
+            },
+
+            // Called on natural user interactions (navigation, next question, theme/category change)
+            onUserInteraction() {
+                if (this.getTotalActiveVisibleMs() >= this.ROTATION_INTERVAL_MS) {
+                    this.rotationIndex = (this.rotationIndex + 1) % this.smartLinks.length;
+                    this.activeVisibleMs = 0;
+                    this.lastVisibleStart = document.visibilityState === 'visible' ? Date.now() : null;
+                    this.applyCurrentLinks(true);
+                }
+            },
+
+            applyCurrentLinks(reopenAnchor) {
+                const count = this.smartLinks.length;
+                const slot0 = this.smartLinks[this.rotationIndex % count];
+                const slot1 = this.smartLinks[(this.rotationIndex + 1) % count];
+                const slot2 = this.smartLinks[(this.rotationIndex + 2) % count];
+                const slot3 = this.smartLinks[(this.rotationIndex + 3) % count];
+
+                // 1. Update Bottom Anchor Banner
+                const anchorEl = document.getElementById('ad-slot-anchor');
+                const anchorTextEl = document.getElementById('ad-slot-anchor-text');
+                if (anchorEl) anchorEl.href = slot0.url;
+                if (anchorTextEl) anchorTextEl.innerHTML = slot0.anchorHtml;
+
+                // Re-surface bottom anchor if user had dismissed it earlier and 4 active minutes elapsed
+                if (reopenAnchor) {
+                    const anchorBox = document.getElementById('bottom-anchor-ad');
+                    const spacer = document.getElementById('bottom-ad-spacer');
+                    if (anchorBox && anchorBox.classList.contains('hidden')) {
+                        anchorBox.classList.remove('hidden');
+                        requestAnimationFrame(() => {
+                            anchorBox.style.opacity = '1';
+                            anchorBox.style.transform = 'translate(-50%, 0)';
+                        });
+                    }
+                    if (spacer) spacer.classList.remove('hidden');
+                }
+
+                // 2. Update Result Screen Banner
+                const resultEl = document.getElementById('ad-slot-result');
+                const resultTitle = document.getElementById('ad-slot-result-title');
+                const resultSub = document.getElementById('ad-slot-result-sub');
+                if (resultEl) resultEl.href = slot1.url;
+                if (resultTitle) resultTitle.textContent = slot1.resultTitle;
+                if (resultSub) resultSub.textContent = slot1.resultSub;
+
+                // 3. Update Viral Guide Native Card
+                const nativeEl = document.getElementById('ad-slot-native');
+                const nativeTitle = document.getElementById('ad-slot-native-title');
+                const nativeSub = document.getElementById('ad-slot-native-sub');
+                if (nativeEl) nativeEl.href = slot2.url;
+                if (nativeTitle) nativeTitle.textContent = slot2.nativeTitle;
+                if (nativeSub) nativeSub.textContent = slot2.nativeSub;
+
+                // 4. Update Categories Bonus Card & Gameplay Clue Link
+                const catEl = document.getElementById('ad-slot-categories');
+                const clueEl = document.getElementById('ad-slot-gameplay-clue');
+                const clueLabel = document.getElementById('ad-slot-gameplay-label');
+                if (catEl) catEl.href = slot3.url;
+                if (clueEl) clueEl.href = slot3.url;
+                if (clueLabel) clueLabel.textContent = slot3.clueLabel;
+            }
+        };
+
+        /* ==========================================================================
+           2. SYNTHESIZED SOUND EFFECTS ENGINE (WEB AUDIO API)
+           ========================================================================== */
+        const SoundEngine = {
+            ctx: null,
+            enabled: true,
+
+            init() {
+                if (!this.ctx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContext) {
+                        this.ctx = new AudioContext();
+                    }
+                }
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume().catch(() => {});
+                }
+            },
+
+            playTone(freq, type, duration, delay = 0, volume = 0.16) {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+
+                try {
+                    const now = this.ctx.currentTime + delay;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, now);
+
+                    gain.gain.setValueAtTime(volume, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+
+                    osc.start(now);
+                    osc.stop(now + duration);
+                } catch (e) {}
+            },
+
+            playClick() {
+                this.playTone(540, 'sine', 0.06, 0, 0.08);
+            },
+
+            playCorrect() {
+                this.playTone(523.25, 'triangle', 0.16, 0, 0.2);
+                this.playTone(659.25, 'triangle', 0.18, 0.09, 0.2);
+                this.playTone(783.99, 'triangle', 0.28, 0.18, 0.22);
+            },
+
+            playWrong() {
+                this.playTone(230, 'sawtooth', 0.22, 0, 0.16);
+                this.playTone(175, 'sawtooth', 0.32, 0.14, 0.18);
+            },
+
+            playVictory() {
+                const notes = [523.25, 659.25, 783.99, 1046.50];
+                notes.forEach((n, idx) => {
+                    this.playTone(n, 'triangle', 0.28, idx * 0.11, 0.22);
+                });
+            }
+        };
+
+        /* ==========================================================================
+           3. THEMES & CATEGORIES CONFIGURATION
+           ========================================================================== */
+        const THEMES = {
+            cyberpunk: {
+                name: 'Cyberpunk Neon',
+                bg: '#090d16',
+                accent1: '#00f5d4',
+                accent2: '#7b2cbf',
+                accent3: '#f72585',
+                particleColor: 'rgba(0, 245, 212, 0.75)',
+                lineColor: 'rgba(247, 37, 133, 0.22)'
+            },
+            vaporwave: {
+                name: 'Sunset Vaporwave',
+                bg: '#16091d',
+                accent1: '#ff7b00',
+                accent2: '#ff006e',
+                accent3: '#8338ec',
+                particleColor: 'rgba(255, 123, 0, 0.75)',
+                lineColor: 'rgba(255, 0, 110, 0.22)'
+            },
+            aurora: {
+                name: 'Deep Space Aurora',
+                bg: '#050b14',
+                accent1: '#38bdf8',
+                accent2: '#34d399',
+                accent3: '#818cf8',
+                particleColor: 'rgba(52, 211, 153, 0.75)',
+                lineColor: 'rgba(56, 189, 248, 0.22)'
+            },
+            matrix: {
+                name: 'Emerald Matrix',
+                bg: '#04100a',
+                accent1: '#10b981',
+                accent2: '#059669',
+                accent3: '#a3e635',
+                particleColor: 'rgba(16, 185, 129, 0.8)',
+                lineColor: 'rgba(163, 230, 53, 0.2)'
+            },
+            gold: {
+                name: 'Royal Gold & Obsidian',
+                bg: '#0f0c08',
+                accent1: '#fbbf24',
+                accent2: '#d97706',
+                accent3: '#f43f5e',
+                particleColor: 'rgba(251, 191, 36, 0.8)',
+                lineColor: 'rgba(217, 119, 6, 0.22)'
+            }
+        };
+
+        const CATEGORIES = [
+            {
+                id: 'favorites',
+                name: 'All-Time Favorites',
+                icon: 'fa-heart',
+                color: 'text-pink-400',
+                desc: 'Comfort foods, dream vacations, go-to movies, and daily obsessions.',
+                sampleQuestions: [
+                    { q: 'What is my absolute #1 comfort food after a long day?', options: ['Loaded Pizza', 'Spicy Ramen / Noodles', 'Biryani / Rice Bowl', 'Ice Cream & Brownies'], correct: 1 },
+                    { q: 'Which drink order is my automatic go-to?', options: ['Iced Caramel Latte', 'Fresh Mango Smoothie', 'Classic Cola / Soda', 'Matcha / Herbal Tea'], correct: 0 },
+                    { q: 'What kind of movie or show can I rewatch 100 times?', options: ['Sci-Fi & Mind-Benders', 'True Crime Documentaries', 'Sitcoms & Comedy', 'Action & Superheroes'], correct: 2 },
+                    { q: 'My dream weekend getaway looks like:', options: ['Neon city nightlife & shopping', 'Cozy cabin in the mountains', 'Tropical beach & ocean waves', 'Gaming & sleeping in at home'], correct: 2 }
+                ]
+            },
+            {
+                id: 'memories',
+                name: 'Core Memories & Days',
+                icon: 'fa-calendar-star',
+                color: 'text-cyan-400',
+                desc: 'Best days of the year, birthday vibes, and unforgettable moments.',
+                sampleQuestions: [
+                    { q: 'Which day of the week is secretly my favorite?', options: ['Friday Night', 'Saturday Afternoon', 'Lazy Sunday', 'Wednesday Mid-week'], correct: 0 },
+                    { q: 'What is my ideal way to celebrate my birthday?', options: ['Huge party with everyone', 'Intimate dinner with 2-3 close friends', 'Solo trip / treating myself', 'Lowkey chill night at home'], correct: 1 },
+                    { q: 'Which season puts me in the absolute best mood?', options: ['Rainy Monsoon / Cozy Autumn', 'Peak Summer Sunshine', 'Crisp Winter Nights', 'Blooming Spring'], correct: 2 },
+                    { q: 'What time of day do I feel most alive and creative?', options: ['6:00 AM Early Bird', '2:00 PM Afternoon Hustle', '11:00 PM Late Night Owl', 'Golden Hour Sunset'], correct: 2 }
+                ]
+            },
+            {
+                id: 'habits',
+                name: 'Secret Habits & Quirks',
+                icon: 'fa-mask',
+                color: 'text-amber-400',
+                desc: 'Phone battery anxiety, late-night habits, and hidden personality traits.',
+                sampleQuestions: [
+                    { q: 'How many alarms do I set before actually waking up?', options: ['Just 1, I wake up instantly', '2 to 3 alarms', '5+ alarms spaced 5 mins apart', 'I wake up before my alarm'], correct: 2 },
+                    { q: 'What happens when my phone battery hits 15%?', options: ['Instant panic & hunt for a charger', 'Low power mode, it will last hours', 'Let it die, I enjoy the peace', 'Carry a powerbank everywhere'], correct: 0 },
+                    { q: 'In a group chat, what is my exact role?', options: ['The meme & reel spammer', 'The silent reader who replies 3 days later', 'The planner who organizes everything', 'The voice-note storyteller'], correct: 0 },
+                    { q: 'When I am stressed, what is my #1 coping habit?', options: ['Listening to loud music with headphones', 'Cleaning or reorganizing everything', 'Taking a long nap', 'Venting to my best friend'], correct: 0 }
+                ]
+            },
+            {
+                id: 'hottakes',
+                name: 'Hot Takes & Opinions',
+                icon: 'fa-fire-flame-curved',
+                color: 'text-orange-400',
+                desc: 'Pineapple on pizza, texting etiquette, and controversial choices.',
+                sampleQuestions: [
+                    { q: 'How do I feel about unexpected phone calls without texting first?', options: ['Love them, call anytime!', 'Mild heart attack—text me first!', 'Depends on who is calling', 'I watch it ring until it stops'], correct: 1 },
+                    { q: 'My honest stance on pineapple on pizza?', options: ['Elite sweet & savory combo', 'Absolute crime against food', 'Only with jalapenos', 'I pick the pineapple off'], correct: 1 },
+                    { q: 'If I win $1,000,000 today, what is my first move?', options: ['Buy a dream car or house', 'Invest & stay completely silent', 'Take my inner circle on a world tour', 'Quit everything & start a passion brand'], correct: 2 },
+                    { q: 'How fast do I reply to text messages?', options: ['Within 5 seconds flat', 'Either instantly or in 3 business days', 'Only when I am fully ready to talk', 'I reply in my head and forget to send'], correct: 1 }
+                ]
+            },
+            {
+                id: 'dreams',
+                name: 'Future & Bucket List',
+                icon: 'fa-rocket',
+                color: 'text-purple-400',
+                desc: 'Wildest ambitions, superpowers, and where I will be in 5 years.',
+                sampleQuestions: [
+                    { q: 'Which superpower would I pick without hesitation?', options: ['Teleportation anywhere instantly', 'Reading minds', 'Time travel', 'Invisibility'], correct: 0 },
+                    { q: 'What is at the very top of my bucket list?', options: ['Seeing the Northern Lights', 'Skydiving or Bungee Jumping', 'Building my own empire/business', 'Living abroad for a year'], correct: 0 },
+                    { q: 'If I could master one skill overnight, what would it be?', options: ['Playing piano or guitar like a pro', 'Speaking 5 languages fluently', 'Coding & AI mastery', ' gourmet chef cooking'], correct: 1 }
+                ]
+            }
+        ];
+
+        /* ==========================================================================
+           4. LIVE INTERACTIVE PARTICLE CONSTELLATION BACKGROUND
+           ========================================================================== */
+        const LiveCanvas = {
+            canvas: null,
+            ctx: null,
+            particles: [],
+            mouse: { x: null, y: null, radius: 140 },
+            currentTheme: THEMES.cyberpunk,
+
+            init() {
+                this.canvas = document.getElementById('live-bg-canvas');
+                this.ctx = this.canvas.getContext('2d');
+                this.resize();
+                this.createParticles();
+
+                window.addEventListener('resize', () => {
+                    this.resize();
+                    this.createParticles();
+                });
+
+                window.addEventListener('mousemove', (e) => {
+                    this.mouse.x = e.clientX;
+                    this.mouse.y = e.clientY;
+                });
+
+                window.addEventListener('touchmove', (e) => {
+                    if (e.touches.length > 0) {
+                        this.mouse.x = e.touches[0].clientX;
+                        this.mouse.y = e.touches[0].clientY;
+                    }
+                }, { passive: true });
+
+                this.animate();
+            },
+
+            resize() {
+                this.canvas.width = window.innerWidth;
+                this.canvas.height = window.innerHeight;
+            },
+
+            createParticles() {
+                const count = Math.min(75, Math.floor((window.innerWidth * window.innerHeight) / 16000));
+                this.particles = [];
+                for (let i = 0; i < count; i++) {
+                    this.particles.push({
+                        x: Math.random() * this.canvas.width,
+                        y: Math.random() * this.canvas.height,
+                        vx: (Math.random() - 0.5) * 0.65,
+                        vy: (Math.random() - 0.5) * 0.65,
+                        size: Math.random() * 2.4 + 1.1
+                    });
+                }
+            },
+
+            animate() {
+                requestAnimationFrame(() => this.animate());
+                const ctx = this.ctx;
+                ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+
+                for (let i = 0; i < this.particles.length; i++) {
+                    const p = this.particles[i];
+                    p.x += p.vx;
+                    p.y += p.vy;
+
+                    if (p.x < 0 || p.x > this.canvas.width) p.vx *= -1;
+                    if (p.y < 0 || p.y > this.canvas.height) p.vy *= -1;
+
+                    // Subtle mouse repulsion/attraction
+                    if (this.mouse.x !== null && this.mouse.y !== null) {
+                        const dx = this.mouse.x - p.x;
+                        const dy = this.mouse.y - p.y;
+                        const dist = Math.sqrt(dx * dx + dy * dy);
+                        if (dist < this.mouse.radius) {
+                            p.x -= dx * 0.012;
+                            p.y -= dy * 0.012;
+                        }
+                    }
+
+                    // Draw particle node
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    ctx.fillStyle = this.currentTheme.particleColor;
+                    ctx.fill();
+
+                    // Connect nearby nodes
+                    for (let j = i + 1; j < this.particles.length; j++) {
+                        const p2 = this.particles[j];
+                        const dx = p.x - p2.x;
+                        const dy = p.y - p2.y;
+                        const dist = Math.sqrt(dx * dx + dy * dy);
+                        if (dist < 130) {
+                            ctx.beginPath();
+                            ctx.strokeStyle = this.currentTheme.lineColor;
+                            ctx.lineWidth = 1 - dist / 130;
+                            ctx.moveTo(p.x, p.y);
+                            ctx.lineTo(p2.x, p2.y);
+                            ctx.stroke();
+                        }
+                    }
+                }
+            }
+        };
+
+        /* ==========================================================================
+           5. APPLICATION STATE & QUIZ ENGINE
+           ========================================================================== */
+        let AppState = {
+            currentThemeKey: 'cyberpunk',
+            selectedCategory: 'favorites',
+            editorQuestions: [],
+            activeQuiz: null,
+            playSession: {
+                playerName: '',
+                currentIndex: 0,
+                score: 0,
+                streak: 0,
+                bestStreak: 0,
+                answered: false
+            },
+            history: []
+        };
+
+        // Load history safely
+        try {
+            const savedHistory = localStorage.getItem('vibecheck_history');
+            if (savedHistory) AppState.history = JSON.parse(savedHistory);
+        } catch (e) {
+            AppState.history = [];
+        }
+
+        /* ==========================================================================
+           6. UI NAVIGATION & THEME CONTROLLERS
+           ========================================================================== */
+        function switchView(viewId) {
+            AdRotationManager.onUserInteraction();
+            SoundEngine.playClick();
+            document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+            const target = document.getElementById(`view-${viewId}`);
+            if (target) target.classList.remove('hidden');
+
+            // Highlight active desktop nav pill
+            document.querySelectorAll('.nav-pill').forEach(btn => {
+                if (btn.dataset.nav === viewId) {
+                    btn.classList.add('bg-white/15', 'text-white', 'shadow');
+                } else {
+                    btn.classList.remove('bg-white/15', 'text-white', 'shadow');
+                }
+            });
+
+            if (viewId === 'leaderboard') renderLeaderboard();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleMenuDrawer(open) {
+            SoundEngine.playClick();
+            const drawer = document.getElementById('menu-drawer');
+            const backdrop = document.getElementById('menu-drawer-backdrop');
+            if (open) {
+                backdrop.classList.remove('hidden');
+                drawer.classList.remove('translate-x-full');
+            } else {
+                backdrop.classList.add('hidden');
+                drawer.classList.add('translate-x-full');
+            }
+        }
+
+        function applyTheme(themeKey) {
+            AdRotationManager.onUserInteraction();
+            const theme = THEMES[themeKey] || THEMES.cyberpunk;
+            AppState.currentThemeKey = themeKey;
+            LiveCanvas.currentTheme = theme;
+
+            document.documentElement.style.setProperty('--bg-primary', theme.bg);
+            document.documentElement.style.setProperty('--accent-1', theme.accent1);
+            document.documentElement.style.setProperty('--accent-2', theme.accent2);
+            document.documentElement.style.setProperty('--accent-3', theme.accent3);
+
+            document.getElementById('current-theme-label').textContent = theme.name.split(' ')[0];
+            const creatorThemeSelect = document.getElementById('creator-theme');
+            if (creatorThemeSelect) creatorThemeSelect.value = themeKey;
+
+            SoundEngine.playClick();
+        }
+
+        function openThemeModal() {
+            SoundEngine.playClick();
+            const modal = document.getElementById('theme-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeThemeModal() {
+            SoundEngine.playClick();
+            const modal = document.getElementById('theme-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function toggleSound() {
+            SoundEngine.enabled = !SoundEngine.enabled;
+            const icon = document.getElementById('sound-icon');
+            if (SoundEngine.enabled) {
+                icon.className = 'fa-solid fa-volume-high text-emerald-400';
+                SoundEngine.playCorrect();
+                showToast('Sound effects enabled!', 'success');
+            } else {
+                icon.className = 'fa-solid fa-volume-xmark text-rose-400';
+                showToast('Sound effects muted.', 'info');
+            }
+        }
+
+        function testAudioEffects() {
+            SoundEngine.playCorrect();
+            setTimeout(() => SoundEngine.playWrong(), 450);
+            showToast('Played Correct Chime & Wrong Buzzer!', 'info');
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'border-emerald-400/50 text-emerald-200',
+                warning: 'border-amber-400/50 text-amber-200',
+                error: 'border-rose-400/50 text-rose-200',
+                info: 'border-cyan-400/50 text-cyan-200'
+            };
+            toast.className = `glass-panel px-4 py-3 rounded-xl border ${colors[type] || colors.info} text-xs font-bold shadow-2xl flex items-center gap-2.5 pointer-events-auto transition-all`;
+            toast.innerHTML = `<i class="fa-solid fa-circle-info"></i> <span>${SecurityShield.sanitizeText(message)}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(10px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        /* ==========================================================================
+           7. RENDERING CATEGORIES, THEMES & CREATOR STUDIO
+           ========================================================================== */
+        function renderThemeSelectors() {
+            const modalList = document.getElementById('modal-theme-list');
+            const drawerList = document.getElementById('drawer-theme-list');
+            const creatorSelect = document.getElementById('creator-theme');
+
+            modalList.innerHTML = '';
+            drawerList.innerHTML = '';
+            creatorSelect.innerHTML = '';
+
+            Object.entries(THEMES).forEach(([key, t]) => {
+                // Modal button
+                const btn = document.createElement('button');
+                btn.className = 'w-full p-3.5 rounded-2xl glass-card flex items-center justify-between text-left';
+                btn.onclick = () => { applyTheme(key); closeThemeModal(); };
+                btn.innerHTML = `
+                    <span class="font-bold text-sm">${t.name}</span>
+                    <span class="flex items-center gap-1.5">
+                        <span class="w-4 h-4 rounded-full" style="background:${t.accent1}"></span>
+                        <span class="w-4 h-4 rounded-full" style="background:${t.accent2}"></span>
+                        <span class="w-4 h-4 rounded-full" style="background:${t.accent3}"></span>
+                    </span>
+                `;
+                modalList.appendChild(btn);
+
+                // Drawer compact button
+                const dBtn = document.createElement('button');
+                dBtn.className = 'w-full px-3 py-2 rounded-xl glass-card flex items-center justify-between text-xs font-semibold';
+                dBtn.onclick = () => applyTheme(key);
+                dBtn.innerHTML = `
+                    <span>${t.name}</span>
+                    <span class="w-3 h-3 rounded-full" style="background:${t.accent1}"></span>
+                `;
+                drawerList.appendChild(dBtn);
+
+                // Select option
+                const opt = document.createElement('option');
+                opt.value = key;
+                opt.textContent = t.name;
+                creatorSelect.appendChild(opt);
+            });
+        }
+
+        function renderCategories() {
+            const homeGrid = document.getElementById('home-categories-grid');
+            const fullGrid = document.getElementById('full-categories-grid');
+            const creatorCatSelect = document.getElementById('creator-category');
+
+            homeGrid.innerHTML = '';
+            fullGrid.innerHTML = '';
+            creatorCatSelect.innerHTML = '';
+
+            CATEGORIES.forEach((cat, index) => {
+                const cardHTML = `
+                    <div class="glass-card rounded-2xl p-5 flex flex-col justify-between cursor-pointer" onclick="selectCategoryAndBuild('${cat.id}')">
+                        <div>
+                            <div class="w-11 h-11 rounded-xl bg-white/10 flex items-center justify-center text-xl ${cat.color} mb-3">
+                                <i class="fa-solid ${cat.icon}"></i>
+                            </div>
+                            <h3 class="font-bold text-lg">${cat.name}</h3>
+                            <p class="text-xs text-slate-400 mt-1 leading-relaxed">${cat.desc}</p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs font-bold text-cyan-300">
+                            <span>Use Template</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </div>
+                    </div>
+                `;
+
+                if (index < 3) homeGrid.innerHTML += cardHTML;
+                fullGrid.innerHTML += cardHTML;
+
+                const opt = document.createElement('option');
+                opt.value = cat.id;
+                opt.textContent = cat.name;
+                creatorCatSelect.appendChild(opt);
+            });
+        }
+
+        function selectCategoryAndBuild(catId) {
+            AppState.selectedCategory = catId;
+            document.getElementById('creator-category').value = catId;
+            handleCategoryChange(catId);
+            switchView('create');
+        }
+
+        function handleCategoryChange(catId) {
+            AdRotationManager.onUserInteraction();
+            AppState.selectedCategory = catId;
+            const cat = CATEGORIES.find(c => c.id === catId) || CATEGORIES[0];
+            AppState.editorQuestions = JSON.parse(JSON.stringify(cat.sampleQuestions));
+            renderQuestionEditor();
+            showToast(`Loaded "${cat.name}" question pack!`, 'info');
+        }
+
+        function autoFillQuestions() {
+            SoundEngine.playClick();
+            const catId = document.getElementById('creator-category').value;
+            const cat = CATEGORIES.find(c => c.id === catId) || CATEGORIES[0];
+            AppState.editorQuestions = JSON.parse(JSON.stringify(cat.sampleQuestions));
+            if (!document.getElementById('creator-name').value.trim()) {
+                document.getElementById('creator-name').value = 'Alex';
+            }
+            renderQuestionEditor();
+            showToast('Auto-filled viral questions! Customize or share now.', 'success');
+        }
+
+        function addQuestionCard() {
+            if (AppState.editorQuestions.length >= 10) {
+                showToast('Maximum 10 questions per quiz!', 'warning');
+                return;
+            }
+            SoundEngine.playClick();
+            AppState.editorQuestions.push({
+                q: '',
+                options: ['', '', '', ''],
+                correct: 0
+            });
+            renderQuestionEditor();
+        }
+
+        function removeQuestionCard(idx) {
+            if (AppState.editorQuestions.length <= 1) {
+                showToast('You need at least 1 question!', 'warning');
+                return;
+            }
+            SoundEngine.playClick();
+            AppState.editorQuestions.splice(idx, 1);
+            renderQuestionEditor();
+        }
+
+        function updateQuestionField(idx, value) {
+            AppState.editorQuestions[idx].q = SecurityShield.cleanInput(value, 140);
+        }
+
+        function updateOptionField(qIdx, optIdx, value) {
+            AppState.editorQuestions[qIdx].options[optIdx] = SecurityShield.cleanInput(value, 70);
+        }
+
+        function setCorrectOption(qIdx, optIdx) {
+            SoundEngine.playClick();
+            AppState.editorQuestions[qIdx].correct = optIdx;
+            renderQuestionEditor();
+        }
+
+        function renderQuestionEditor() {
+            const container = document.getElementById('questions-editor-list');
+            container.innerHTML = '';
+
+            AppState.editorQuestions.forEach((item, qIdx) => {
+                const card = document.createElement('div');
+                card.className = 'glass-card rounded-2xl p-5 space-y-4';
+
+                const optionsInputs = item.options.map((opt, oIdx) => {
+                    const isCorrect = item.correct === oIdx;
+                    return `
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="setCorrectOption(${qIdx}, ${oIdx})"
+                                    title="Mark as your true answer"
+                                    class="w-9 h-9 rounded-xl flex items-center justify-center text-xs font-bold transition shrink-0 ${isCorrect ? 'bg-emerald-500 text-white shadow-lg' : 'bg-white/10 text-slate-400 hover:bg-white/20'}">
+                                <i class="fa-solid ${isCorrect ? 'fa-check' : 'fa-circle'}"></i>
+                            </button>
+                            <input type="text" value="${SecurityShield.sanitizeText(opt)}"
+                                   oninput="updateOptionField(${qIdx}, ${oIdx}, this.value)"
+                                   placeholder="Option ${oIdx + 1}"
+                                   class="w-full px-3.5 py-2.5 rounded-xl bg-black/35 border ${isCorrect ? 'border-emerald-400/60' : 'border-white/10'} text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400">
+                        </div>
+                    `;
+                }).join('');
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-cyan-300">Question #${qIdx + 1}</span>
+                        <button type="button" onclick="removeQuestionCard(${qIdx})" class="text-xs text-rose-400 hover:text-rose-300 font-semibold">
+                            <i class="fa-solid fa-trash-can mr-1"></i> Remove
+                        </button>
+                    </div>
+                    <input type="text" value="${SecurityShield.sanitizeText(item.q)}"
+                           oninput="updateQuestionField(${qIdx}, this.value)"
+                           placeholder="Type your question (e.g., What is my biggest pet peeve?)"
+                           class="w-full px-4 py-3 rounded-xl bg-black/45 border border-white/15 text-white font-semibold placeholder-slate-500 focus:outline-none focus:border-cyan-400">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        ${optionsInputs}
+                    </div>
+                    <p class="text-[11px] text-slate-400"><i class="fa-solid fa-circle-check text-emerald-400 mr-1"></i> Tap the checkmark button next to your real answer.</p>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        /* ==========================================================================
+           8. SHAREABLE URL HASH ENCODING & PUBLISHING
+           ========================================================================== */
+        function encodeQuizPayload(quizObj) {
+            const jsonStr = JSON.stringify(quizObj);
+            // UTF-8 safe Base64 encoding
+            return btoa(unescape(encodeURIComponent(jsonStr)));
+        }
+
+        function decodeQuizPayload(hashStr) {
+            try {
+                const cleanHash = hashStr.replace(/^#quiz=/, '');
+                const jsonStr = decodeURIComponent(escape(atob(cleanHash)));
+                const parsed = JSON.parse(jsonStr);
+                if (!parsed || !parsed.creator || !Array.isArray(parsed.questions) || parsed.questions.length === 0) {
+                    return null;
+                }
+                return parsed;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function publishAndShareQuiz() {
+            if (!SecurityShield.canProceed()) return;
+
+            const rawName = SecurityShield.cleanInput(document.getElementById('creator-name').value, 32);
+            if (!rawName) {
+                SoundEngine.playWrong();
+                showToast('Please enter your name or nickname first!', 'error');
+                document.getElementById('creator-name').focus();
+                return;
+            }
+
+            // Validate all questions
+            const validQuestions = [];
+            for (let i = 0; i < AppState.editorQuestions.length; i++) {
+                const item = AppState.editorQuestions[i];
+                const cleanQ = SecurityShield.cleanInput(item.q, 140);
+                const cleanOpts = item.options.map(o => SecurityShield.cleanInput(o, 70));
+
+                if (!cleanQ || cleanOpts.some(o => !o)) {
+                    SoundEngine.playWrong();
+                    showToast(`Please complete all fields in Question #${i + 1}!`, 'error');
+                    return;
+                }
+                validQuestions.push({
+                    q: cleanQ,
+                    options: cleanOpts,
+                    correct: Number(item.correct) || 0
+                });
+            }
+
+            const catId = document.getElementById('creator-category').value;
+            const catObj = CATEGORIES.find(c => c.id === catId) || CATEGORIES[0];
+
+            const quizData = {
+                creator: rawName,
+                category: catObj.name,
+                theme: AppState.currentThemeKey,
+                questions: validQuestions
+            };
+
+            AppState.activeQuiz = quizData;
+            const encoded = encodeQuizPayload(quizData);
+            const shareUrl = `${window.location.origin}${window.location.pathname}#quiz=${encoded}`;
+
+            try {
+                window.history.replaceState(null, '', `#quiz=${encoded}`);
+            } catch (e) {}
+
+            document.getElementById('generated-share-url').value = shareUrl;
+            document.getElementById('share-result-box').classList.remove('hidden');
+
+            SoundEngine.playVictory();
+            confetti({ particleCount: 70, spread: 65, origin: { y: 0.7 } });
+            showToast('Quiz link generated! Copy and send it to friends.', 'success');
+        }
+
+        function copyShareLink() {
+            const input = document.getElementById('generated-share-url');
+            input.select();
+            input.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+                SoundEngine.playCorrect();
+                showToast('Link copied to clipboard! Ready to paste.', 'success');
+            } catch (e) {
+                showToast('Select the link box and press Ctrl+C / Copy.', 'info');
+            }
+        }
+
+        function playNewlyCreatedQuiz() {
+            if (!AppState.activeQuiz) return;
+            loadQuizIntoArena(AppState.activeQuiz);
+            switchView('play');
+        }
+
+        /* ==========================================================================
+           9. PLAY / TEST ARENA ENGINE
+           ========================================================================== */
+        function startDemoQuiz() {
+            const cat = CATEGORIES[0];
+            const demoQuiz = {
+                creator: 'VibeBot',
+                category: cat.name,
+                theme: AppState.currentThemeKey,
+                questions: JSON.parse(JSON.stringify(cat.sampleQuestions))
+            };
+            loadQuizIntoArena(demoQuiz);
+            switchView('play');
+        }
+
+        function loadQuizIntoArena(quizObj) {
+            AppState.activeQuiz = quizObj;
+            if (quizObj.theme && THEMES[quizObj.theme]) {
+                applyTheme(quizObj.theme);
+            }
+
+            document.getElementById('play-creator-display').textContent = quizObj.creator;
+            document.getElementById('play-category-badge').textContent = quizObj.category || 'Vibe Check';
+            document.getElementById('play-question-count').textContent = quizObj.questions.length;
+
+            document.getElementById('play-intro-card').classList.remove('hidden');
+            document.getElementById('play-arena-card').classList.add('hidden');
+            document.getElementById('play-result-card').classList.add('hidden');
+        }
+
+        function beginQuizSession() {
+            AdRotationManager.onUserInteraction();
+            if (!AppState.activeQuiz) {
+                startDemoQuiz();
+                return;
+            }
+            const rawPlayer = SecurityShield.cleanInput(document.getElementById('player-name-input').value, 28);
+            if (!rawPlayer) {
+                SoundEngine.playWrong();
+                showToast('Enter your name so your score can be recorded!', 'warning');
+                document.getElementById('player-name-input').focus();
+                return;
+            }
+
+            SoundEngine.playClick();
+            AppState.playSession = {
+                playerName: rawPlayer,
+                currentIndex: 0,
+                score: 0,
+                streak: 0,
+                bestStreak: 0,
+                answered: false
+            };
+
+            document.getElementById('play-intro-card').classList.add('hidden');
+            document.getElementById('play-result-card').classList.add('hidden');
+            document.getElementById('play-arena-card').classList.remove('hidden');
+
+            renderCurrentQuestion();
+        }
+
+        function renderCurrentQuestion() {
+            const quiz = AppState.activeQuiz;
+            const session = AppState.playSession;
+            const qObj = quiz.questions[session.currentIndex];
+            session.answered = false;
+
+            const total = quiz.questions.length;
+            const currentNum = session.currentIndex + 1;
+
+            document.getElementById('hud-q-current').textContent = currentNum;
+            document.getElementById('hud-q-total').textContent = total;
+            document.getElementById('hud-score').textContent = session.score;
+            document.getElementById('hud-streak').textContent = session.streak;
+            document.getElementById('hud-progress-bar').style.width = `${(currentNum / total) * 100}%`;
+
+            document.getElementById('arena-question-text').textContent = qObj.q;
+
+            const feedback = document.getElementById('arena-feedback-banner');
+            feedback.classList.add('hidden');
+
+            const grid = document.getElementById('arena-options-grid');
+            grid.innerHTML = '';
+
+            const letters = ['A', 'B', 'C', 'D'];
+            qObj.options.forEach((optText, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn glass-card rounded-2xl p-4 sm:p-5 text-left flex items-center gap-3.5 font-semibold text-base group';
+                btn.onclick = () => submitAnswer(idx, btn);
+                btn.innerHTML = `
+                    <span class="w-9 h-9 rounded-xl bg-white/10 group-hover:bg-white/20 flex items-center justify-center text-xs font-extrabold shrink-0">
+                        ${letters[idx]}
+                    </span>
+                    <span class="flex-1">${SecurityShield.sanitizeText(optText)}</span>
+                `;
+                grid.appendChild(btn);
+            });
+        }
+
+        function submitAnswer(selectedIdx, btnElement) {
+            const session = AppState.playSession;
+            if (session.answered) return;
+            session.answered = true;
+
+            const quiz = AppState.activeQuiz;
+            const qObj = quiz.questions[session.currentIndex];
+            const isCorrect = selectedIdx === qObj.correct;
+
+            const allButtons = document.querySelectorAll('.option-btn');
+            const feedback = document.getElementById('arena-feedback-banner');
+            feedback.classList.remove('hidden', 'bg-emerald-500/20', 'text-emerald-300', 'bg-rose-500/20', 'text-rose-300');
+
+            if (isCorrect) {
+                session.score++;
+                session.streak++;
+                if (session.streak > session.bestStreak) session.bestStreak = session.streak;
+
+                btnElement.classList.add('anim-correct');
+                SoundEngine.playCorrect();
+
+                feedback.classList.add('bg-emerald-500/20', 'text-emerald-300');
+                feedback.innerHTML = `<i class="fa-solid fa-circle-check mr-2"></i> Spot on! You know ${SecurityShield.sanitizeText(quiz.creator)} well!`;
+            } else {
+                session.streak = 0;
+                btnElement.classList.add('anim-wrong');
+                if (allButtons[qObj.correct]) {
+                    allButtons[qObj.correct].classList.add('anim-correct');
+                }
+                SoundEngine.playWrong();
+
+                feedback.classList.add('bg-rose-500/20', 'text-rose-300');
+                feedback.innerHTML = `<i class="fa-solid fa-circle-xmark mr-2"></i> Wrong guess! The real answer was "${SecurityShield.sanitizeText(qObj.options[qObj.correct])}".`;
+            }
+
+            document.getElementById('hud-score').textContent = session.score;
+            document.getElementById('hud-streak').textContent = session.streak;
+
+            setTimeout(() => {
+                AdRotationManager.onUserInteraction();
+                session.currentIndex++;
+                if (session.currentIndex < quiz.questions.length) {
+                    renderCurrentQuestion();
+                } else {
+                    finishQuizSession();
+                }
+            }, 1350);
+        }
+
+        function finishQuizSession() {
+            const quiz = AppState.activeQuiz;
+            const session = AppState.playSession;
+            const total = quiz.questions.length;
+            const pct = Math.round((session.score / total) * 100);
+
+            document.getElementById('play-arena-card').classList.add('hidden');
+            document.getElementById('play-result-card').classList.remove('hidden');
+
+            document.getElementById('result-player-name').textContent = session.playerName;
+            document.getElementById('result-percentage').textContent = `${pct}%`;
+            document.getElementById('result-correct-count').textContent = `${session.score}/${total}`;
+            document.getElementById('result-best-streak').textContent = session.bestStreak;
+
+            let emoji = '🤔';
+            let rank = 'Stranger';
+            let verdict = `Looks like you and ${quiz.creator} need to hang out way more!`;
+
+            if (pct === 100) {
+                emoji = '👑';
+                rank = 'Soulmate';
+                verdict = `FLAWLESS VICTORY! You practically share a brain with ${quiz.creator}!`;
+                SoundEngine.playVictory();
+                confetti({ particleCount: 130, spread: 85, origin: { y: 0.6 } });
+            } else if (pct >= 75) {
+                emoji = '🔥';
+                rank = 'Day-One BFF';
+                verdict = `Elite friendship status! You really pay attention to ${quiz.creator}.`;
+                SoundEngine.playVictory();
+                confetti({ particleCount: 80, spread: 70, origin: { y: 0.65 } });
+            } else if (pct >= 45) {
+                emoji = '😎';
+                rank = 'Good Homie';
+                verdict = `Solid effort! You know the basics about ${quiz.creator}, with a few surprises.`;
+                SoundEngine.playCorrect();
+            } else {
+                SoundEngine.playWrong();
+            }
+
+            document.getElementById('result-emoji').textContent = emoji;
+            document.getElementById('result-rank-badge').textContent = rank;
+            document.getElementById('result-verdict').textContent = verdict;
+
+            // Save to local history log
+            AppState.history.unshift({
+                player: session.playerName,
+                creator: quiz.creator,
+                score: `${session.score}/${total}`,
+                pct,
+                rank,
+                date: new Date().toLocaleDateString()
+            });
+            if (AppState.history.length > 20) AppState.history.pop();
+            try {
+                localStorage.setItem('vibecheck_history', JSON.stringify(AppState.history));
+            } catch (e) {}
+        }
+
+        function shareScoreFlex() {
+            const quiz = AppState.activeQuiz;
+            const session = AppState.playSession;
+            const pct = Math.round((session.score / quiz.questions.length) * 100);
+            const text = `⚡ VibeCheck Result: I scored ${pct}% (${session.score}/${quiz.questions.length}) on ${quiz.creator}'s quiz! Rank: ${document.getElementById('result-rank-badge').textContent} 🔥`;
+
+            const tempInput = document.createElement('textarea');
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+
+            SoundEngine.playCorrect();
+            showToast('Score flex copied! Paste it in your chat.', 'success');
+        }
+
+        function renderLeaderboard() {
+            const list = document.getElementById('leaderboard-list');
+            if (!AppState.history.length) {
+                list.innerHTML = `<div class="text-center py-10 text-slate-400 text-sm">No scores recorded yet. Play a quiz to claim the top spot!</div>`;
+                return;
+            }
+            list.innerHTML = AppState.history.map((entry, idx) => `
+                <div class="glass-card rounded-2xl p-4 flex items-center justify-between gap-4">
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center font-extrabold text-sm text-cyan-300">
+                            #${idx + 1}
+                        </div>
+                        <div>
+                            <div class="font-bold text-sm">${SecurityShield.sanitizeText(entry.player)} <span class="text-slate-400 font-normal">tested on</span> ${SecurityShield.sanitizeText(entry.creator)}</div>
+                            <div class="text-xs text-slate-400">${SecurityShield.sanitizeText(entry.rank)} • ${SecurityShield.sanitizeText(entry.date)}</div>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-lg font-extrabold text-emerald-400">${entry.pct}%</div>
+                        <div class="text-[11px] text-slate-400">${SecurityShield.sanitizeText(entry.score)}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function clearHistory() {
+            AppState.history = [];
+            try { localStorage.removeItem('vibecheck_history'); } catch (e) {}
+            renderLeaderboard();
+            showToast('Score history cleared.', 'info');
+        }
+
+        function dismissBottomAd() {
+            SoundEngine.playClick();
+            const anchor = document.getElementById('bottom-anchor-ad');
+            const spacer = document.getElementById('bottom-ad-spacer');
+            if (anchor) {
+                anchor.style.opacity = '0';
+                anchor.style.transform = 'translate(-50%, 20px)';
+                setTimeout(() => anchor.classList.add('hidden'), 260);
+            }
+            if (spacer) spacer.classList.add('hidden');
+        }
+
+        async function downloadSiteZip() {
+            SoundEngine.playClick();
+            if (typeof JSZip === 'undefined') {
+                showToast('ZIP generator is still loading, try again in a moment.', 'warning');
+                return;
+            }
+            try {
+                const zip = new JSZip();
+                const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+                zip.file('index.html', fullHtml);
+                zip.file('README.txt', 'VibeCheck - Viral Quiz Website\n\nUpload index.html to any static host (Vercel, Netlify, GitHub Pages, Cloudflare Pages, or cPanel public_html) to go live immediately.');
+
+                const blob = await zip.generateAsync({ type: 'blob' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'vibecheck-website.zip';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+
+                SoundEngine.playCorrect();
+                showToast('Downloaded vibecheck-website.zip!', 'success');
+            } catch (e) {
+                showToast('Could not generate ZIP in preview mode. Copy the code from the editor.', 'error');
+            }
+        }
+
+        /* ==========================================================================
+           10. INITIALIZATION ON WINDOW LOAD
+           ========================================================================== */
+        window.onload = function () {
+            AdRotationManager.init();
+            LiveCanvas.init();
+            renderThemeSelectors();
+            renderCategories();
+            applyTheme('cyberpunk');
+
+            // Initialize creator with default template questions
+            AppState.editorQuestions = JSON.parse(JSON.stringify(CATEGORIES[0].sampleQuestions));
+            renderQuestionEditor();
+
+            // Check if URL contains a shared quiz hash
+            if (window.location.hash && window.location.hash.startsWith('#quiz=')) {
+                const decodedQuiz = decodeQuizPayload(window.location.hash);
+                if (decodedQuiz) {
+                    loadQuizIntoArena(decodedQuiz);
+                    switchView('play');
+                    showToast(`Loaded ${decodedQuiz.creator}'s challenge!`, 'success');
+                    return;
+                }
+            }
+
+            switchView('home');
+        };
+    </script>
+</body>
+</html>
